@@ -21,13 +21,58 @@ namespace TerminalApp
         Working,
     };
 
+    namespace details
+    {
+        inline std::vector<std::wstring_view> SplitRows(const std::wstring_view text)
+        {
+            std::vector<std::wstring_view> rows;
+            for (size_t start = 0;;)
+            {
+                const auto end = text.find(L'\n', start);
+                rows.push_back(text.substr(start, end - start));
+                if (end == std::wstring_view::npos)
+                {
+                    break;
+                }
+                start = end + 1;
+            }
+            return rows;
+        }
+
+        // Claude Code 2.1.319 lists the session's agents under its footer:
+        // "  ◯ main", a row per agent, such as "  ◯ general-purpose  Reading
+        // a.kt    4m 2s · ↓ 12.3k tokens", "  ↓ 2 more" when they do not fit,
+        // and a row per dynamic workflow. A filled circle marks the agent in
+        // view, a selected row starts with "❯ ", and a nested agent has a tree
+        // connector before its circle. Returns how many of the last rows form
+        // that list, which starts with the main row.
+        inline size_t ClaudeAgentListSize(const std::vector<std::wstring_view>& rows)
+        {
+            static const std::wregex listRow{ LR"(^(?:  |❯ )(?:  )*(?:[├└] )?[◯●⏸] \S.*|^  ↓ \d+ more$)" };
+            static const std::wregex mainRow{ LR"(^(?:  |❯ )[◯●] main(?:\s+↑ \d+ more)?$)" };
+            for (auto i = rows.size(); i-- > 0;)
+            {
+                if (std::regex_match(rows[i].begin(), rows[i].end(), mainRow))
+                {
+                    return rows.size() - i;
+                }
+                if (!std::regex_match(rows[i].begin(), rows[i].end(), listRow))
+                {
+                    break;
+                }
+            }
+            return 0;
+        }
+    }
+
     // Reads Claude Code's state from the preview text, whose last row is its
-    // footer. The footer is a single clipped row, so a narrow pane can cut off
-    // its task item ("1 shell, 1 monitor") and its "esc to interrupt" hint.
-    // The status row above the prompt wraps instead: "✶ Cooking… (12s)" while
-    // working, or "✻ Cooked for 4s · done 5:58 PM · 1 shell, 1 monitor still
-    // running" after a turn. Only the latest status row counts; earlier turns
-    // stay in view after their tasks end. Summaries follow Claude Code 2.1.302.
+    // footer, or the agent list under it. The footer is a single clipped row,
+    // so a narrow pane can cut off its task item ("1 shell, 1 monitor") and
+    // its "esc to interrupt" hint. The status row above the prompt wraps
+    // instead: "✶ Cooking… (12s)" while working, or "✻ Cooked for 4s · done
+    // 5:58 PM · 1 shell, 1 monitor still running" after a turn. Only the
+    // latest status row counts; earlier turns stay in view after their tasks
+    // end. Summaries follow Claude Code 2.1.302.
     inline SessionActivity ClaudeSessionActivity(const std::wstring_view snapshot)
     {
         // A count and noun, such as "1 shell", "2 local agents", or
@@ -39,19 +84,24 @@ namespace TerminalApp
         static const std::wregex footerTasks{ LR"((?:^\s*|\s\s|· ))" + tasks + LR"((?=\s·|\s\s|$))" };
         static const std::wregex runningTurn{ LR"(· )" + tasks + LR"( still running$|^✻ Waiting for .+ to finish$)" };
         static const std::wregex workingRow{ LR"(^. [^…]{1,80}…(?: \(|$))" };
+        // The agent list's rows other than agents and dynamic workflows, and
+        // agents marked idle, whose status ends the row.
+        static const std::wregex quietListRow{ LR"(^(?:  |❯ )[◯●] (?:main(?:\s|$)|\d+ idle agents?$)|^  ↓ \d+ more$| idle$)" };
         // The working glyph cycles through these. ✻ also starts a turn's summary.
         static constexpr std::wstring_view statusGlyphs{ L"·✢*✶✻✽" };
 
-        std::vector<std::wstring_view> rows;
-        for (size_t start = 0;;)
+        const auto rows = details::SplitRows(snapshot);
+        // Listed agents leave the footer's task item. A finished agent stays
+        // listed for about 30 seconds, and its row differs only in colour.
+        const auto listSize = details::ClaudeAgentListSize(rows);
+        auto agentsListed = false;
+        for (auto i = rows.size() - listSize; i < rows.size() && !agentsListed; ++i)
         {
-            const auto end = snapshot.find(L'\n', start);
-            rows.push_back(snapshot.substr(start, end - start));
-            if (end == std::wstring_view::npos)
-            {
-                break;
-            }
-            start = end + 1;
+            agentsListed = !std::regex_search(rows[i].begin(), rows[i].end(), quietListRow);
+        }
+        if (listSize == rows.size())
+        {
+            return agentsListed ? SessionActivity::Background : SessionActivity::Idle;
         }
 
         // Claude indents its footer and wrapped rows by two spaces. A
@@ -60,13 +110,14 @@ namespace TerminalApp
         const auto indented = [](const std::wstring_view row) {
             return row.size() > 2 && row.starts_with(L"  ") && row[2] != L' ' && row[2] != L'⎿';
         };
-        const auto footer = rows.back();
-        if (!indented(footer) && !footer.starts_with(L"❯ "))
+        const auto footerIndex = rows.size() - 1 - listSize;
+        const auto footer = rows[footerIndex];
+        if (listSize == 0 && !indented(footer) && !footer.starts_with(L"❯ "))
         {
             return SessionActivity::Idle;
         }
 
-        for (auto i = rows.size() - 1; i-- > 0;)
+        for (auto i = footerIndex; i-- > 0;)
         {
             const auto row = rows[i];
             if (row.size() < 3 || row[1] != L' ' || statusGlyphs.find(row[0]) == std::wstring_view::npos)
@@ -85,7 +136,7 @@ namespace TerminalApp
                 {
                     return SessionActivity::Background;
                 }
-                if (next + 1 >= rows.size() || !indented(rows[next]))
+                if (next >= footerIndex || !indented(rows[next]))
                 {
                     break;
                 }
@@ -93,7 +144,7 @@ namespace TerminalApp
             }
             break;
         }
-        return std::regex_search(footer.begin(), footer.end(), footerTasks) ? SessionActivity::Background : SessionActivity::Idle;
+        return agentsListed || std::regex_search(footer.begin(), footer.end(), footerTasks) ? SessionActivity::Background : SessionActivity::Idle;
     }
 
     // The ranges of Claude Code's footer row that drawer cards leave out: the
@@ -154,21 +205,46 @@ namespace TerminalApp
         return cuts;
     }
 
-    // Leaves ClaudeFooterClutter out of a card's last row. The remaining text
-    // keeps its runs' styles, and a footer left blank goes with its line
-    // break. `text` is the runs' text, joined.
+    // Leaves ClaudeFooterClutter out of a card's footer row: its last row, or
+    // the row above the agent list that ends it. The remaining text keeps its
+    // runs' styles, and a footer left blank goes with its line break. `text`
+    // is the runs' text, joined.
     template<typename Run>
     void RemoveClaudeFooterClutter(std::vector<Run>& runs, std::wstring& text)
     {
-        const auto footerStart = text.rfind(L'\n') + 1;
-        const auto cuts = ClaudeFooterClutter(std::wstring_view{ text }.substr(footerStart));
+        const auto rows = details::SplitRows(text);
+        const auto listSize = details::ClaudeAgentListSize(rows);
+        if (listSize == rows.size())
+        {
+            return;
+        }
+        const auto footer = rows[rows.size() - 1 - listSize];
+        const auto footerStart = static_cast<size_t>(footer.data() - text.data());
+        const auto footerEnd = footerStart + footer.size();
+        const auto cuts = ClaudeFooterClutter(footer);
         if (cuts.empty())
         {
             return;
         }
-        std::vector<bool> removed(text.size() - footerStart);
+        std::vector<bool> removed(text.size());
         for (const auto& [begin, end] : cuts)
         {
+            for (auto i = footerStart + begin; i < footerStart + end; ++i)
+            {
+                removed[i] = true;
+            }
+        }
+        auto blank = true;
+        for (auto i = footerStart; i < footerEnd && blank; ++i)
+        {
+            blank = removed[i] || text[i] == L' ';
+        }
+        if (blank)
+        {
+            // Take the line break before the footer, or after it when the
+            // footer is the first row.
+            const auto begin = footerStart > 0 ? footerStart - 1 : 0;
+            const auto end = footerStart == 0 && footerEnd < text.size() ? footerEnd + 1 : footerEnd;
             for (auto i = begin; i < end; ++i)
             {
                 removed[i] = true;
@@ -184,7 +260,7 @@ namespace TerminalApp
             std::wstring keptText;
             for (const auto ch : runText)
             {
-                if (offset < footerStart || !removed[offset - footerStart])
+                if (offset >= removed.size() || !removed[offset])
                 {
                     keptText.push_back(ch);
                 }
@@ -205,19 +281,6 @@ namespace TerminalApp
         for (const auto& run : runs)
         {
             text.append(std::wstring_view{ run.Text });
-        }
-        if (std::wstring_view{ text }.substr(footerStart).find_first_not_of(L' ') == std::wstring_view::npos)
-        {
-            while (!runs.empty())
-            {
-                const auto lineBreak = std::wstring_view{ runs.back().Text } == L"\n";
-                runs.pop_back();
-                if (lineBreak)
-                {
-                    break;
-                }
-            }
-            text.resize(footerStart > 0 ? footerStart - 1 : 0);
         }
     }
 }
