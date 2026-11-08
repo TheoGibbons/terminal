@@ -181,6 +181,7 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         hstring ReadEntireBuffer() const;
         hstring ReadViewportRows(int32_t rowCount) const;
         Windows::Foundation::Collections::IVectorView<Control::PreviewTextRun> ReadViewportText(int32_t rowCount) const;
+        int32_t ClaudeBackgroundTasks() const noexcept;
         Control::CommandHistoryContext CommandHistory() const;
         void UpdateWinGetSuggestions(Windows::Foundation::Collections::IVector<hstring> suggestions);
 

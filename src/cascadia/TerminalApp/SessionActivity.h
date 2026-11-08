@@ -73,7 +73,13 @@ namespace TerminalApp
     // 5:58 PM · 1 shell, 1 monitor still running" after a turn. Only the
     // latest status row counts; earlier turns stay in view after their tasks
     // end. Summaries follow Claude Code 2.1.302.
-    inline SessionActivity ClaudeSessionActivity(const std::wstring_view snapshot)
+    //
+    // `hookTasks` is the background task count from the drawer's Claude Code
+    // hook (doc/claude-code-hook.md), or -1 without one. The hook reports when
+    // each turn ends, so a count above zero means background work even when
+    // the screen doesn't show it. It only counts while Claude's footer is the
+    // bottom row: a hook can't report a crash.
+    inline SessionActivity ClaudeSessionActivity(const std::wstring_view snapshot, const int32_t hookTasks = -1)
     {
         // A count and noun, such as "1 shell", "2 local agents", or
         // "2 background" when space is short. A list may start with a glyph,
@@ -101,7 +107,7 @@ namespace TerminalApp
         }
         if (listSize == rows.size())
         {
-            return agentsListed ? SessionActivity::Background : SessionActivity::Idle;
+            return agentsListed || hookTasks > 0 ? SessionActivity::Background : SessionActivity::Idle;
         }
 
         // Claude indents its footer and wrapped rows by two spaces. A
@@ -144,7 +150,7 @@ namespace TerminalApp
             }
             break;
         }
-        return agentsListed || std::regex_search(footer.begin(), footer.end(), footerTasks) ? SessionActivity::Background : SessionActivity::Idle;
+        return agentsListed || hookTasks > 0 || std::regex_search(footer.begin(), footer.end(), footerTasks) ? SessionActivity::Background : SessionActivity::Idle;
     }
 
     // The ranges of Claude Code's footer row that drawer cards leave out: the

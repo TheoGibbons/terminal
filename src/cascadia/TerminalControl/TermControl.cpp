@@ -3651,6 +3651,10 @@ namespace winrt::Microsoft::Terminal::Control::implementation
     {
         return winrt::single_threaded_vector<Control::PreviewTextRun>(_core->ReadViewportText(rowCount)).GetView();
     }
+    int32_t TermControl::ClaudeBackgroundTasks() const noexcept
+    {
+        return _core->ClaudeBackgroundTasks();
+    }
     Control::CommandHistoryContext TermControl::CommandHistory() const
     {
         return _core->CommandHistory();

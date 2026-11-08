@@ -47,6 +47,7 @@ namespace ControlUnitTests
         TEST_METHOD(TestReadViewportTextColors);
         TEST_METHOD(TestReadViewportTextAttributes);
         TEST_METHOD(TestReadViewportTextUnicodeAndUpdates);
+        TEST_METHOD(TestClaudeBackgroundTasksMarker);
 
         TEST_METHOD(TestSelectCommandSimple);
         TEST_METHOD(TestSelectOutputSimple);
@@ -591,6 +592,29 @@ namespace ControlUnitTests
             VERIFY_ARE_EQUAL(before[3].Text, after[3].Text);
             VERIFY_IS_TRUE(after[3].Foreground != before[3].Foreground);
         }
+    }
+
+    void ControlCoreTests::TestClaudeBackgroundTasksMarker()
+    {
+        auto [settings, conn] = _createSettingsAndConnection();
+        auto core = createCore(*settings, *conn);
+        _standardInit(core);
+        VERIFY_ARE_EQUAL(-1, core->ClaudeBackgroundTasks());
+
+        // The drawer's Claude Code hook ends its marker with BEL. Other
+        // programs may end OSCs with ST. Neither shows any text.
+        conn->WriteInput(winrt_wstring_to_array_view(L"\x1b]777;claude-drawer;tasks=2\x07"));
+        VERIFY_ARE_EQUAL(2, core->ClaudeBackgroundTasks());
+        conn->WriteInput(winrt_wstring_to_array_view(L"\x1b]777;claude-drawer;tasks=0\x1b\\"));
+        VERIFY_ARE_EQUAL(0, core->ClaudeBackgroundTasks());
+        VERIFY_ARE_EQUAL(L"", core->ReadViewportRows(10));
+
+        // A malformed marker keeps the last count. These settings leave OSC
+        // 777 notifications off, which doesn't stop markers.
+        conn->WriteInput(winrt_wstring_to_array_view(L"\x1b]777;claude-drawer;tasks=3\x07\x1b]777;claude-drawer;tasks=x\x07"));
+        VERIFY_ARE_EQUAL(3, core->ClaudeBackgroundTasks());
+        conn->WriteInput(winrt_wstring_to_array_view(L"\x1b]777;claude-drawer;end\x07"));
+        VERIFY_ARE_EQUAL(-1, core->ClaudeBackgroundTasks());
     }
 
     void ControlCoreTests::TestWorkingDirectoryUpdates()

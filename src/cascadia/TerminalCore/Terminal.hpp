@@ -167,6 +167,8 @@ public:
 
     void ShowNotification(const std::wstring_view title, const std::wstring_view body) override;
 
+    void SetClaudeBackgroundTasks(const int32_t count) override;
+
 #pragma endregion
 
     void ClearMark();
@@ -248,6 +250,7 @@ public:
 
     const size_t GetTaskbarState() const noexcept;
     const size_t GetTaskbarProgress() const noexcept;
+    int32_t GetClaudeBackgroundTasks() const noexcept;
 
     void ColorSelection(const TextAttribute& attr, winrt::Microsoft::Terminal::Core::MatchMode matchMode);
     void PreviewText(std::wstring_view input);
@@ -377,6 +380,8 @@ private:
 
     size_t _taskbarState = 0;
     size_t _taskbarProgress = 0;
+    // From a Claude Code hook's OSC 777 marker, or -1 for none.
+    int32_t _claudeBackgroundTasks = -1;
 
     size_t _hyperlinkPatternId = 0;
 

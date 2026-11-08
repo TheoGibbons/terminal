@@ -76,6 +76,8 @@ public:
 
     void ShowNotification(std::wstring_view title, std::wstring_view body) override;
 
+    void SetClaudeBackgroundTasks(int32_t count) override;
+
 private:
     Microsoft::Console::IIoProvider& _io;
 };

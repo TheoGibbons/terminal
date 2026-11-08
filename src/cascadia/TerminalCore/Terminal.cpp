@@ -1274,6 +1274,15 @@ const size_t Microsoft::Terminal::Core::Terminal::GetTaskbarProgress() const noe
     return _taskbarProgress;
 }
 
+// Method Description:
+// - Gets the number of background tasks a Claude Code hook last reported
+// Return Value:
+// - The count, or -1 if none was reported or the session has ended
+int32_t Microsoft::Terminal::Core::Terminal::GetClaudeBackgroundTasks() const noexcept
+{
+    return _claudeBackgroundTasks;
+}
+
 void Microsoft::Terminal::Core::Terminal::CompletionsChangedCallback(std::function<void(std::wstring_view, unsigned int)> pfn) noexcept
 {
     _pfnCompletionsChanged.swap(pfn);

@@ -191,6 +191,35 @@ namespace TerminalAppUnitTests
             }
         }
 
+        TEST_METHOD(HookTaskCount)
+        {
+            // The footer and list show no background work, but the hook
+            // reported some when the turn ended.
+            for (const auto rows : { L"\u273b Cooked for 3s \u00b7 done 5:58 PM\n  \u23f5\u23f5 auto mode on \u00b7 ? for shortcuts",
+                                     L"\u2500\u2500 MAX \u2500\u2500\n\u276f fix the build",
+                                     L"  ? for shortcuts\n  \u25cf main\n  \u25ef alice  idle",
+                                     L"  \u25cf main\n  \u25ef 2 idle agents" })
+            {
+                VERIFY_IS_TRUE(ClaudeSessionActivity(rows, 2) == SessionActivity::Background, rows);
+                VERIFY_IS_TRUE(ClaudeSessionActivity(rows, 0) == SessionActivity::Idle, rows);
+                VERIFY_IS_TRUE(ClaudeSessionActivity(rows, -1) == SessionActivity::Idle, rows);
+            }
+
+            // A count of zero doesn't hide what the screen shows, and working
+            // still wins.
+            VERIFY_IS_TRUE(ClaudeSessionActivity(L"  \u23f5\u23f5 auto mode on \u00b7 2 shells", 0) == SessionActivity::Background);
+            VERIFY_IS_TRUE(ClaudeSessionActivity(L"\u2722 Cogitating\u2026\n  \u23f5\u23f5 auto mode on", 3) == SessionActivity::Working);
+
+            // A count left behind once Claude is gone, as after a crash, is
+            // ignored.
+            for (const auto rows : { L"",
+                                     L"  \u23f5\u23f5 auto mode on\ntheo@host:~$",
+                                     L"\u25cf Done.\nPS C:\\>" })
+            {
+                VERIFY_IS_TRUE(ClaudeSessionActivity(rows, 2) == SessionActivity::Idle, rows);
+            }
+        }
+
         TEST_METHOD(FooterClutterRemoved)
         {
             // Claude Code 2.1.305's footers, whole and clipped by a narrow pane.

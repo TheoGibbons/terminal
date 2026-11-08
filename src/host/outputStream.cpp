@@ -464,3 +464,7 @@ void ConhostInternalGetSet::ShowNotification(std::wstring_view /*title*/, std::w
 {
     // Not implemented for conhost.
 }
+void ConhostInternalGetSet::SetClaudeBackgroundTasks(int32_t /*count*/)
+{
+    // Not implemented for conhost. ConPTY passes the sequence on to the terminal.
+}

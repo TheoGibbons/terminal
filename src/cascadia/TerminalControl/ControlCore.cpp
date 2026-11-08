@@ -1625,6 +1625,17 @@ namespace winrt::Microsoft::Terminal::Control::implementation
         return _terminal->GetTaskbarProgress();
     }
 
+    // Method Description:
+    // - Gets the number of background tasks a Claude Code hook last reported
+    //   with an OSC 777;claude-drawer marker
+    // Return Value:
+    // - The count, or -1 for none
+    int32_t ControlCore::ClaudeBackgroundTasks() const noexcept
+    {
+        const auto lock = _terminal->LockForReading();
+        return _terminal->GetClaudeBackgroundTasks();
+    }
+
     int ControlCore::ScrollOffset()
     {
         const auto lock = _terminal->LockForReading();
