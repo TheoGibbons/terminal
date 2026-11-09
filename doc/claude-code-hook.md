@@ -108,7 +108,7 @@ The hook only sends a sequence when `WT_SESSION` is set. Windows Terminal sets t
 
 - **The count is only as recent as the last turn.** A background task that finishes usually wakes Claude Code, and that turn's end updates the count. A task you stop from the `↓ to manage` panel doesn't wake it, so the dimmed spinner stays until the next turn ends.
 - **Some turns end without `Stop`.** A turn interrupted with Esc, or one that ends with an API error, leaves the previous count.
-- **Start and exit markers may be lost.** Claude Code writes a hook's sequence through its screen renderer, so a sequence sent while the screen isn't up yet, or is shutting down, can be dropped.
-  - If Claude Code exits or crashes with tasks running, the old count can stay in the pane. The drawer ignores it while a shell prompt is the bottom row.
+- **Start and exit markers are often lost.** Claude Code writes a hook's sequence through its screen renderer, so a sequence sent while the screen isn't up yet, or is shutting down, is dropped. In live tests with Claude Code 2.1.319, `/exit` never delivered the `end` marker, on Windows or in WSL. The start marker arrived on Windows but not in WSL.
+  - When Claude Code exits or crashes, its last count stays in the pane. The drawer ignores it while a shell prompt is the bottom row.
   - If you start Claude Code again in the same pane, the old count may show until the first turn ends.
 - **Scrolled panes are ignored.** While a pane is scrolled up, its footer isn't the bottom row, so the drawer ignores the count until you scroll back down. The drawer's footer reading behaves the same way.
