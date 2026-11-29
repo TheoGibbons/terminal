@@ -1,6 +1,6 @@
 # Windows Terminal session drawer
 
-This local fork adds the left sidebar and [pane notes](#pane-notes). Build and run this fork to use it; the installed Microsoft Store Terminal is not modified.
+This fork adds the left sidebar and [pane notes](#pane-notes). [Download a portable build](#download), or build the fork yourself; the installed Microsoft Store Terminal is not modified.
 
 ![The session drawer beside a terminal, with a live preview card for each tab](doc/images/session-drawer.png)
 
@@ -48,6 +48,12 @@ Turn notes off in **Settings > Personalization** under **Tabs and title bar**, o
 "experimental.showPaneNotes": false
 ```
 
+## Download
+
+Portable x64 builds are on the [Releases page](https://github.com/TheoGibbons/terminal/releases/latest). GitHub Actions makes one for each push to `main` that changes more than documentation, using [drawer-portable.yml](.github/workflows/drawer-portable.yml). Extract the ZIP and run `WindowsTerminal.exe` from its folder. The `.portable` marker keeps settings in a `settings` folder beside it, so copy that folder to a newer build to keep your settings. The builds aren't signed, so SmartScreen may warn the first time you run one. To avoid that, tick **Unblock** in the ZIP's Properties before extracting it.
+
+The workflow follows upstream's CI: it builds an unsigned MSIX on the `windows-2025-vs2026` runner image, then converts it with `build/scripts/New-UnpackagedTerminalDistribution.ps1 -PortableMode`. It checks that the drawer's strings are in the merged resources, and that Terminal is still running 20 seconds after it starts. Pull requests keep the ZIP as a workflow artifact instead of publishing a release.
+
 ## Building and testing this fork
 
 Build with the Visual Studio/C++ prerequisites listed [below](#prerequisites), then use a PowerShell 7 developer shell:
@@ -58,7 +64,7 @@ Set-MsBuildDevEnvironment
 Invoke-OpenConsoleBuild /p:Configuration=Debug /p:Platform=x64 /m
 ```
 
-Each portable build gets its own folder in [build/local/portable](build/local/portable), named `TerminalDrawer-YYYY-MM-DD-HH-MM` after its local build time, with a matching `TerminalDrawer-YYYY-MM-DD-HH-MM-x64.zip`. The names sort by build time, so the most recent build is the last `TerminalDrawer-*` folder in the list. To start it from the repository root:
+Each local portable build gets its own folder in `build\local\portable`, named `TerminalDrawer-YYYY-MM-DD-HH-MM` after its local build time, with a matching `TerminalDrawer-YYYY-MM-DD-HH-MM-x64.zip`. The names sort by build time, so the most recent build is the last `TerminalDrawer-*` folder in the list. To start it from the repository root:
 
 ```powershell
 $latest = Get-ChildItem build\local\portable -Directory -Filter 'TerminalDrawer-*' | Sort-Object Name | Select-Object -Last 1
