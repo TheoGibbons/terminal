@@ -167,7 +167,7 @@ public:
 
     void ShowNotification(const std::wstring_view title, const std::wstring_view body) override;
 
-    void SetClaudeBackgroundTasks(const int32_t count) override;
+    void SetClaudeBackgroundTasks(const int32_t count) noexcept override;
 
 #pragma endregion
 

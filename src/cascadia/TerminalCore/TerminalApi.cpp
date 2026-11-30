@@ -391,7 +391,7 @@ void Terminal::ShowNotification(const std::wstring_view title, const std::wstrin
 
 // The session drawer reads this while it refreshes its cards, so it needs no
 // event.
-void Terminal::SetClaudeBackgroundTasks(const int32_t count)
+void Terminal::SetClaudeBackgroundTasks(const int32_t count) noexcept
 {
     _claudeBackgroundTasks = count;
 }
