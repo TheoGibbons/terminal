@@ -107,7 +107,7 @@ jobs:
           $started = Get-Date
           & $env:MSBUILD OpenConsole.slnx /t:Terminal\CascadiaPackage /p:Configuration=Release /p:Platform=x64 `
             /m:2 /p:CL_MPCount=2 /nr:false /nologo /v:minimal `
-            /bl:msbuild.binlog "/flp1:logfile=msbuild-errors.log;errorsonly"
+            /bl:msbuild.binlog "-fileLoggerParameters1:LogFile=msbuild-errors.log;ErrorsOnly"
           $result = $LASTEXITCODE
           Write-Output "::notice::The build took $([int]((Get-Date) - $started).TotalMinutes) minutes"
           Exit $result
@@ -146,7 +146,7 @@ jobs:
 
           @(
             "Windows Terminal session drawer portable build"
-            "Built: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))"
+            "Built: $((Get-Date).ToUniversalTime().ToString('u'))"
             "Commit: $env:GITHUB_SHA"
             "Run: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
             "Architecture: x64; configuration: Release; unsigned"
