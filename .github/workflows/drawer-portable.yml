@@ -125,8 +125,11 @@ jobs:
         id: package
         run: |
           $msix = Get-ChildItem src\cascadia\CascadiaPackage\AppPackages -Recurse -Filter 'CascadiaPackage*.msix' | Select-Object -First 1
-          $xaml = Get-ChildItem src\cascadia\CascadiaPackage\AppPackages\*\Dependencies\x64 -Filter 'Microsoft.UI.Xaml*.appx' | Select-Object -First 1
-          If (-not $msix -or -not $xaml) { Throw "The build produced no MSIX or XAML package" }
+          If (-not $msix) { Throw "The build produced no CascadiaPackage MSIX" }
+          # Upstream takes this from AppPackages\*\Dependencies, which this build doesn't fill in.
+          $muxVersion = ([xml](Get-Content dep\nuget\packages.config)).packages.package | Where-Object id -eq 'Microsoft.UI.Xaml' | ForEach-Object version
+          $xaml = Get-ChildItem "packages\Microsoft.UI.Xaml.$muxVersion\tools\AppX\x64\Release" -Filter 'Microsoft.UI.Xaml*.appx' | Select-Object -First 1
+          If (-not $xaml) { Throw "NuGet package Microsoft.UI.Xaml $muxVersion has no x64 framework appx" }
 
           $staging = Join-Path $env:RUNNER_TEMP 'staging'
           .\build\scripts\New-UnpackagedTerminalDistribution.ps1 -PortableMode -TerminalAppX $msix.FullName -XamlAppX $xaml.FullName -Destination $staging | Out-Null
@@ -196,6 +199,7 @@ jobs:
           path: |
             msbuild.binlog
             msbuild-errors.log
+            src/cascadia/CascadiaPackage/AppPackages/**/*.msix
           retention-days: 7
           if-no-files-found: ignore
 
