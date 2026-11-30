@@ -215,6 +215,8 @@ jobs:
         with:
           name: ${{ needs.build.outputs.name }}-x64.zip
           path: dist
+          # Keep the ZIP itself; by default a ZIP artifact is extracted.
+          skip-decompress: true
 
       - name: Publish the ZIP as a release
         env:
@@ -222,8 +224,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
           NAME: ${{ needs.build.outputs.name }}
         run: |
-          zip=$(find dist -name "$NAME-x64.zip" -type f | head -n 1)
-          test -n "$zip"
+          # The download is named from the blob's Content-Disposition header,
+          # or "artifact" without one, so take the one file and name it.
+          zip=$(find dist -type f | head -n 1)
+          if [ -z "$zip" ] || ! unzip -tq "$zip" > /dev/null; then
+            echo "::error::The artifact didn't download as a ZIP"
+            find dist | head -n 20
+            exit 1
+          fi
+          if [ "$zip" != "dist/$NAME-x64.zip" ]; then
+            mv "$zip" "dist/$NAME-x64.zip"
+            zip="dist/$NAME-x64.zip"
+          fi
           cat > notes.md <<EOF
           Portable x64 build of the session drawer fork, from commit $GITHUB_SHA.
 
