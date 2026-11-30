@@ -238,6 +238,12 @@ public:
         Log::Comment(L"ShowNotification MOCK called...");
     }
 
+    void SetClaudeBackgroundTasks(const int32_t count) override
+    {
+        Log::Comment(L"SetClaudeBackgroundTasks MOCK called...");
+        _claudeBackgroundTasks = count;
+    }
+
     void PrepData()
     {
         PrepData(CursorDirection::UP); // if called like this, the cursor direction doesn't matter.
@@ -406,6 +412,8 @@ public:
 
     std::wstring _expectedMenuJson{};
     unsigned int _expectedReplaceLength = 0;
+
+    std::optional<int32_t> _claudeBackgroundTasks;
 
 private:
     HANDLE _hCon;
@@ -3913,6 +3921,29 @@ public:
         _testGetSet->_expectedMenuJson = LR"({ "foo": "what;ever", "bar": 2 })";
         _testGetSet->_expectedReplaceLength = 20;
         _pDispatch->DoVsCodeAction(LR"(Completions;10;20;30;{ "foo": "what;ever", "bar": 2 })");
+    }
+
+    TEST_METHOD(ClaudeDrawerMarkerTests)
+    {
+        // The marker isn't a notification, so OSC notifications stay off.
+        _pDispatch->SetOptionalFeatures({});
+        // Returns the count the marker set, or -2 when it set none.
+        const auto marker = [&](const std::wstring_view string) {
+            _testGetSet->_claudeBackgroundTasks.reset();
+            _pDispatch->DoUrxvtAction(string);
+            return _testGetSet->_claudeBackgroundTasks.value_or(-2);
+        };
+
+        VERIFY_ARE_EQUAL(3, marker(L"claude-drawer;tasks=3"));
+        VERIFY_ARE_EQUAL(0, marker(L"claude-drawer;tasks=0"));
+        VERIFY_ARE_EQUAL(65535, marker(L"claude-drawer;tasks=65535"));
+        VERIFY_ARE_EQUAL(-1, marker(L"claude-drawer;end"));
+
+        Log::Comment(L"Malformed markers change nothing");
+        for (const auto string : { L"claude-drawer;tasks=", L"claude-drawer;tasks=-1", L"claude-drawer;tasks=0x2", L"claude-drawer;tasks=2;x", L"claude-drawer;tasks=65536", L"claude-drawer;ended", L"claude-drawer;", L"claude-drawer", L"claude;tasks=2" })
+        {
+            VERIFY_ARE_EQUAL(-2, marker(string), string);
+        }
     }
 
     TEST_METHOD(PageMovementTests)

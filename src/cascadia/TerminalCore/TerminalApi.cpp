@@ -389,6 +389,13 @@ void Terminal::ShowNotification(const std::wstring_view title, const std::wstrin
     }
 }
 
+// The session drawer reads this while it refreshes its cards, so it needs no
+// event.
+void Terminal::SetClaudeBackgroundTasks(const int32_t count) noexcept
+{
+    _claudeBackgroundTasks = count;
+}
+
 void Terminal::NotifyBufferRotation(const int delta)
 {
     // Update our selection, so it doesn't move as the buffer is cycled

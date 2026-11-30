@@ -1172,7 +1172,7 @@ namespace winrt::TerminalApp::implementation
     // title. The interrupt hint covers working, waiting, compacting, and
     // custom activity labels without depending on their wording. Otherwise,
     // Claude Code's status rows decide, including in panes too narrow for
-    // the hint.
+    // the hint, along with the task count from the drawer's Claude Code hook.
     SessionActivity TerminalPage::_SessionActivityDetected(const winrt::com_ptr<Tab>& tab, const TermControl& control, std::wstring_view snapshot)
     {
         if (tab->TabStatus().IsConnectionClosed())
@@ -1186,7 +1186,7 @@ namespace winrt::TerminalApp::implementation
         {
             return SessionActivity::Working;
         }
-        return ClaudeSessionActivity(snapshot);
+        return ClaudeSessionActivity(snapshot, control ? control.ClaudeBackgroundTasks() : -1);
     }
 
     // Reads the rows a drawer card previews, for tabs whose card is not in view.

@@ -163,6 +163,8 @@ namespace Microsoft.Terminal.Control
         String ReadEntireBuffer();
         String ReadViewportRows(Int32 rowCount);
         Windows.Foundation.Collections.IVectorView<PreviewTextRun> ReadViewportText(Int32 rowCount);
+        // Background tasks a Claude Code hook reported, or -1 for none.
+        Int32 ClaudeBackgroundTasks();
         CommandHistoryContext CommandHistory();
         void UpdateWinGetSuggestions(Windows.Foundation.Collections.IVector<String> suggestions);
 

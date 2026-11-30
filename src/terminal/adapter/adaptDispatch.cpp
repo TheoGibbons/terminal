@@ -3878,10 +3878,36 @@ void AdaptDispatch::DoWTAction(const std::wstring_view string)
 // Method Description:
 // - OSC 777 - Handles urxvt requests. Currently, the only supported request is for desktop notifications.
 //   The format is: OSC 777;notify;title;body ST
+// - OSC 777;claude-drawer;tasks=N ST comes from a Claude Code hook, and gives
+//   the number of background tasks the session has. OSC 777;claude-drawer;end
+//   ST says the session ended. It isn't a notification, so it works without
+//   compatibility.allowOSC777. See doc/claude-code-hook.md.
 // Arguments:
 // - string: contains the parameters that define the notification
 void AdaptDispatch::DoUrxvtAction(const std::wstring_view string)
 {
+    if (string.starts_with(L"claude-drawer;"))
+    {
+        const auto marker = string.substr(std::wstring_view{ L"claude-drawer;" }.size());
+        if (marker == L"end")
+        {
+            _api.SetClaudeBackgroundTasks(-1);
+        }
+        else if (marker.starts_with(L"tasks="))
+        {
+            // The count must fit in 16 bits. It's parsed as 64 bits and checked
+            // here, because parse_unsigned's narrower instantiations fail the
+            // static analysis rule against C-style casts.
+            static constexpr uint64_t maxTasks = std::numeric_limits<uint16_t>::max();
+            const auto count = til::parse_unsigned<uint64_t>(marker.substr(std::wstring_view{ L"tasks=" }.size()), 10);
+            if (count && *count <= maxTasks)
+            {
+                _api.SetClaudeBackgroundTasks(gsl::narrow_cast<int32_t>(*count));
+            }
+        }
+        return;
+    }
+
     if (!_optionalFeatures.test(OptionalFeature::DesktopNotification))
     {
         return;
