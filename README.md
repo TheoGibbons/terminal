@@ -1,5 +1,15 @@
 # Windows Terminal session drawer
 
+## Use it
+
+1. Download the ZIP from the [latest release](https://github.com/TheoGibbons/terminal/releases/latest).
+2. Extract it.
+3. Run `WindowsTerminal.exe` from the extracted folder.
+
+It's a portable x64 build and doesn't change an installed Windows Terminal. It isn't signed, so SmartScreen may warn the first time you run it. [Download](#download) covers that and how to keep your settings when you move to a newer build.
+
+## About
+
 This fork adds the left sidebar and [pane notes](#pane-notes). [Download a portable build](#download), or build the fork yourself; the installed Microsoft Store Terminal is not modified.
 
 ![The session drawer beside a terminal, with a live preview card for each tab](doc/images/session-drawer.png)
