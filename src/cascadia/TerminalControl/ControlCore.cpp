@@ -2542,7 +2542,8 @@ namespace winrt::Microsoft::Terminal::Control::implementation
                     const auto [foreground, background] = _terminal->GetAttributeColors(attr);
                     const auto swapped = attr.IsReverseVideo() != reversed;
                     runs.push_back({ hstring{ bufferRow->GetText().substr(start, end - start) },
-                                     toColor(foreground), toColor(background),
+                                     toColor(foreground),
+                                     toColor(background),
                                      attr.GetForeground().IsDefault() && !swapped && foreground == defaultForeground && !attr.IsInvisible(),
                                      attr.BackgroundIsDefault() && !swapped,
                                      attr.IsInvisible() || foreground == background });

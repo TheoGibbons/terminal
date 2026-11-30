@@ -1028,8 +1028,9 @@ namespace winrt::TerminalApp::implementation
                 {
                     background = control.BackgroundColor();
                 }
-                const auto foreground = bell ? Windows::UI::Color{ 255, 56, 22, 22 } :
-                                        background && ColorFix::GetLightness(til::color{ *background }) >= 0.6f ? Colors::Black() : Colors::White();
+                const auto foreground = bell                                                                    ? Windows::UI::Color{ 255, 56, 22, 22 } :
+                                        background && ColorFix::GetLightness(til::color{ *background }) >= 0.6f ? Colors::Black() :
+                                                                                                                  Colors::White();
                 if (preview.backgroundColor != background || preview.bellHighlighted != bell)
                 {
                     if (background)
@@ -1046,8 +1047,9 @@ namespace winrt::TerminalApp::implementation
                     preview.bellHighlighted = bell;
                 }
 
-                auto label = status.BellIndicator() ? RS_(L"SessionDrawerBell") :
-                             status.IsConnectionClosed() ? RS_(L"SessionDrawerClosed") : hstring{};
+                auto label = status.BellIndicator()      ? RS_(L"SessionDrawerBell") :
+                             status.IsConnectionClosed() ? RS_(L"SessionDrawerClosed") :
+                                                           hstring{};
                 // Background tasks get a slower, dimmed spinner: the session
                 // waits for input until one of them wakes it.
                 const auto backgroundTasks = activity == SessionActivity::Background;
@@ -1244,9 +1246,9 @@ namespace winrt::TerminalApp::implementation
     {
         // A tab that closed or moved to another window drops its request.
         auto changed = std::erase_if(_sessionNotifications, [&](const auto& item) {
-            uint32_t index;
-            return !_tabs.IndexOf(item.tab, index);
-        }) > 0;
+                           uint32_t index;
+                           return !_tabs.IndexOf(item.tab, index);
+                       }) > 0;
 
         const auto now = GetTickCount64();
         for (auto& item : _sessionNotifications)
