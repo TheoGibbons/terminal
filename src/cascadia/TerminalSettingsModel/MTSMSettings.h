@@ -30,7 +30,7 @@ Author(s):
     X(bool, EnableColorSelection, "experimental.enableColorSelection", false)                                                      \
     X(bool, EnableTabDragDrop, "enableTabDragDrop", true)                                                                          \
     X(bool, ShowSessionDrawer, "experimental.showSessionDrawer", true)                                                             \
-    X(int32_t, SessionDrawerMinimumTabs, "experimental.sessionDrawerMinimumTabs", 1)                                              \
+    X(int32_t, SessionDrawerMinimumTabs, "experimental.sessionDrawerMinimumTabs", 1)                                               \
     X(bool, ShowPaneNotes, "experimental.showPaneNotes", true)
 
 // Settings that are per-window (may vary by window name in the future)
@@ -95,6 +95,7 @@ Author(s):
 // * IControlSettings.idl or ICoreSettings.idl
 // * ControlProperties.h
 #define MTSM_PROFILE_SETTINGS(X)                                                                                                                               \
+    X(bool, CursorBlinking, "cursorBlinking", true)                                                                                                            \
     X(int32_t, HistorySize, "historySize", DEFAULT_HISTORY_SIZE)                                                                                               \
     X(bool, SnapOnInput, "snapOnInput", true)                                                                                                                  \
     X(bool, AltGrAliasing, "altGrAliasing", true)                                                                                                              \
@@ -121,6 +122,7 @@ Author(s):
     X(bool, ForceVTInput, "compatibility.input.forceVT", false)                                                                                                \
     X(bool, AllowKittyKeyboardMode, "compatibility.kittyKeyboardMode", true)                                                                                   \
     X(bool, AllowVtChecksumReport, "compatibility.allowDECRQCRA", false)                                                                                       \
+    X(bool, AllowVtCursorBlinking, "compatibility.allowCursorBlinking", true)                                                                                  \
     X(bool, AllowVtClipboardWrite, "compatibility.allowOSC52", true)                                                                                           \
     X(bool, AllowOscNotifications, "compatibility.allowOSC777", false)                                                                                         \
     X(bool, AllowKeypadMode, "compatibility.allowDECNKM", false)                                                                                               \
