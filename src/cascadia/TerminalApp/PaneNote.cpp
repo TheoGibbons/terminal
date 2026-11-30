@@ -58,7 +58,8 @@ namespace winrt::TerminalApp::implementation
         VisualStateManager::GoToState(*this, state, false);
 
         const auto toggle = ToggleButton();
-        const auto action = open ? RS_(L"PaneNoteHide") : hiddenNote ? RS_(L"PaneNoteShow") : RS_(L"PaneNoteAdd");
+        const auto action = open ? RS_(L"PaneNoteHide") : hiddenNote ? RS_(L"PaneNoteShow") :
+                                                                       RS_(L"PaneNoteAdd");
         Automation::AutomationProperties::SetName(toggle, action);
         // A hidden note's tooltip is the note, so it can be read without opening it.
         ToolTipService::SetToolTip(toggle, winrt::box_value(hiddenNote ? note : action));

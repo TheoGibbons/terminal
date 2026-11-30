@@ -53,27 +53,6 @@
     </UserControl.Resources>
 
     <Grid>
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup x:Name="ToggleStates">
-                <!--  An empty, closed note: keep out of the way until the pointer comes near.  -->
-                <VisualState x:Name="Quiet" />
-                <VisualState x:Name="Prominent">
-                    <VisualState.Setters>
-                        <Setter Target="ToggleChrome.Opacity" Value="1" />
-                    </VisualState.Setters>
-                </VisualState>
-                <!--  A closed note with text in it. Visible at a glance, so it isn't forgotten.  -->
-                <VisualState x:Name="HiddenNote">
-                    <VisualState.Setters>
-                        <Setter Target="ToggleChrome.Opacity" Value="1" />
-                        <Setter Target="ToggleChrome.Background" Value="{ThemeResource PaneNoteHiddenBackground}" />
-                        <Setter Target="ToggleChrome.BorderBrush" Value="{ThemeResource PaneNoteHiddenBackground}" />
-                        <Setter Target="ToggleIcon.Foreground" Value="{ThemeResource PaneNoteHiddenForeground}" />
-                    </VisualState.Setters>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
-
         <Border x:Name="NotePanel"
                 Margin="4,4,20,0"
                 Background="{ThemeResource PaneNoteBackground}"
@@ -134,5 +113,25 @@
                           Glyph="&#xE710;" />
             </Button>
         </Border>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ToggleStates">
+                <!--  An empty, closed note: keep out of the way until the pointer comes near.  -->
+                <VisualState x:Name="Quiet" />
+                <VisualState x:Name="Prominent">
+                    <VisualState.Setters>
+                        <Setter Target="ToggleChrome.Opacity" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+                <!--  A closed note with text in it. Visible at a glance, so it isn't forgotten.  -->
+                <VisualState x:Name="HiddenNote">
+                    <VisualState.Setters>
+                        <Setter Target="ToggleChrome.Opacity" Value="1" />
+                        <Setter Target="ToggleChrome.Background" Value="{ThemeResource PaneNoteHiddenBackground}" />
+                        <Setter Target="ToggleChrome.BorderBrush" Value="{ThemeResource PaneNoteHiddenBackground}" />
+                        <Setter Target="ToggleIcon.Foreground" Value="{ThemeResource PaneNoteHiddenForeground}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
     </Grid>
 </UserControl>

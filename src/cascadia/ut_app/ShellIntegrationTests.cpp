@@ -25,8 +25,7 @@ namespace TerminalAppUnitTests
                 VERIFY_IS_NOT_NULL(args.get());
                 VERIFY_ARE_EQUAL(PowerShellInit, std::wstring_view{ args.get()[argc - 1] });
             }
-            for (const auto command : { L"wsl.exe", L"wsl -d Ubuntu --cd /tmp", L"\"C:\\Windows\\System32\\wsl.exe\" --distribution Ubuntu --user test",
-                                        LR"("C:\Windows\System32\wsl.exe" --cd "~" --distribution-id {5a238a40-3a37-4a12-98b5-def823946ada})" })
+            for (const auto command : { L"wsl.exe", L"wsl -d Ubuntu --cd /tmp", L"\"C:\\Windows\\System32\\wsl.exe\" --distribution Ubuntu --user test", LR"("C:\Windows\System32\wsl.exe" --cd "~" --distribution-id {5a238a40-3a37-4a12-98b5-def823946ada})" })
             {
                 const auto result = PrepareCommandline(command);
                 VERIFY_IS_TRUE(result.starts_with(command));
@@ -40,9 +39,7 @@ namespace TerminalAppUnitTests
 
         TEST_METHOD(ExplicitCommandsUnchanged)
         {
-            for (const auto command : { L"cmd.exe", L"powershell -File script.ps1", L"pwsh -Command Get-Date", L"pwsh -NonInteractive",
-                                        L"wsl --shutdown", L"wsl -d Ubuntu -- ls /tmp", L"wsl --exec bash", L"wsl -d", L"wsl --user",
-                                        L"wsl --distribution-id", L"wsl --distribution-id {5a238a40-3a37-4a12-98b5-def823946ada} --exec bash" })
+            for (const auto command : { L"cmd.exe", L"powershell -File script.ps1", L"pwsh -Command Get-Date", L"pwsh -NonInteractive", L"wsl --shutdown", L"wsl -d Ubuntu -- ls /tmp", L"wsl --exec bash", L"wsl -d", L"wsl --user", L"wsl --distribution-id", L"wsl --distribution-id {5a238a40-3a37-4a12-98b5-def823946ada} --exec bash" })
             {
                 VERIFY_ARE_EQUAL(std::wstring{ command }, PrepareCommandline(command));
             }
