@@ -97,7 +97,7 @@ namespace TerminalAppUnitTests
             VERIFY_IS_TRUE(ClaudeSessionActivity(L"\u273b Cooked for 3s \u00b7 done 5:58 PM\n  1 shell \u00b7 \u2193 to manage") == SessionActivity::Background);
             // A shell prompt after Claude exits makes the rows above history.
             VERIFY_IS_TRUE(ClaudeSessionActivity(L"\u273b Cooked for 3s \u00b7 done 5:58 PM \u00b7 1 shell still running\nPS C:\\>") == SessionActivity::Idle);
-            VERIFY_IS_TRUE(ClaudeSessionActivity(L"\u273b Cooked for 3s \u00b7 done 5:58 PM \u00b7 1 shell still running\ntheo@host:~$") == SessionActivity::Idle);
+            VERIFY_IS_TRUE(ClaudeSessionActivity(L"\u273b Cooked for 3s \u00b7 done 5:58 PM \u00b7 1 shell still running\nuser@host:~$") == SessionActivity::Idle);
         }
 
         TEST_METHOD(WorkingRowCounts)
@@ -213,7 +213,7 @@ namespace TerminalAppUnitTests
             // A count left behind once Claude is gone, as after a crash, is
             // ignored.
             for (const auto rows : { L"",
-                                     L"  \u23f5\u23f5 auto mode on\ntheo@host:~$",
+                                     L"  \u23f5\u23f5 auto mode on\nuser@host:~$",
                                      L"\u25cf Done.\nPS C:\\>" })
             {
                 VERIFY_IS_TRUE(ClaudeSessionActivity(rows, 2) == SessionActivity::Idle, rows);

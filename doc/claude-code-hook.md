@@ -6,7 +6,7 @@ This hook has Claude Code report the count itself. When a turn ends, Claude Code
 
 ## What you need
 
-- A build of this fork that includes the hook support (branch `claude-hook-marker`, or anything after it).
+- A build of this fork that includes the hook support: `main` from pull request #3 on, or a release published since.
 - Claude Code 2.1.319 or later. Earlier versions may not give hooks the `background_tasks` list. The hook then sends nothing, and the drawer reads the screen as before.
 - Python 3: `python` on Windows, `python3` in WSL.
 
@@ -20,10 +20,10 @@ On Windows, from the repository root:
 python tools/claude-drawer-hook.py --install
 ```
 
-In each WSL distribution where you run Claude Code. Claude Code in WSL has its own `~/.claude`:
+In each WSL distribution where you run Claude Code, because Claude Code in WSL has its own `~/.claude`. Use your clone's path under `/mnt`; this example is for a clone in `C:\src\terminal`:
 
 ```bash
-python3 /mnt/c/inetpub/wwwroot/windows-terminal-drawer/tools/claude-drawer-hook.py --install
+python3 /mnt/c/src/terminal/tools/claude-drawer-hook.py --install
 ```
 
 Then start new Claude Code sessions. Sessions that were already running may not pick up the hook.
@@ -53,14 +53,14 @@ Copy `tools/claude-drawer-hook.py` somewhere, and add it to the `hooks` object i
 
 ### Have Claude Code set it up
 
-Paste this into a Claude Code session on Windows:
+Paste this into a Claude Code session on Windows, started in your clone of this repository:
 
-> Set up the session drawer's Claude Code hook by following "Steps for Claude Code" in `C:\inetpub\wwwroot\windows-terminal-drawer\doc\claude-code-hook.md`.
+> Set up the session drawer's Claude Code hook by following "Steps for Claude Code" in `doc\claude-code-hook.md`.
 
 #### Steps for Claude Code
 
 1. Run `python tools/claude-drawer-hook.py --install` from the repository root on Windows. Use forward slashes, because Claude Code's Bash tool runs Git Bash. If `python` isn't found, try `py -3`. If you use a different interpreter, edit the `command` the installer wrote to match it.
-2. List the WSL distributions with `wsl.exe -l -q`. For each one that has Claude Code (`wsl.exe -d <name> -e bash -lc 'command -v claude'`), run the installer there with `python3` and the repository's `/mnt/c/...` path: `wsl.exe -d <name> -e bash -lc "python3 /mnt/c/inetpub/wwwroot/windows-terminal-drawer/tools/claude-drawer-hook.py --install"`.
+2. List the WSL distributions with `wsl.exe -l -q`. For each one that has Claude Code (`wsl.exe -d <name> -e bash -lc 'command -v claude'`), run the installer there with `python3` and the repository root's path under `/mnt`. For a clone in `C:\src\terminal`, that's `wsl.exe -d <name> -e bash -lc "python3 /mnt/c/src/terminal/tools/claude-drawer-hook.py --install"`.
 3. Show the user the `hooks` section of each `settings.json` you changed. Check that the hooks the user already had are still there.
 4. Test the installed script without a session. This should print a `terminalSequence` with `tasks=1`:
    `echo '{"hook_event_name":"Stop","background_tasks":[{"type":"shell"}]}' | WT_SESSION=1 python3 ~/.claude/hooks/claude-drawer-hook.py`
