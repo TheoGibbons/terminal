@@ -3895,10 +3895,14 @@ void AdaptDispatch::DoUrxvtAction(const std::wstring_view string)
         }
         else if (marker.starts_with(L"tasks="))
         {
-            const auto count = til::parse_unsigned<uint16_t>(marker.substr(std::wstring_view{ L"tasks=" }.size()), 10);
-            if (count)
+            // The count must fit in 16 bits. It's parsed as 64 bits and checked
+            // here, because parse_unsigned's narrower instantiations fail the
+            // static analysis rule against C-style casts.
+            static constexpr uint64_t maxTasks = std::numeric_limits<uint16_t>::max();
+            const auto count = til::parse_unsigned<uint64_t>(marker.substr(std::wstring_view{ L"tasks=" }.size()), 10);
+            if (count && *count <= maxTasks)
             {
-                _api.SetClaudeBackgroundTasks(*count);
+                _api.SetClaudeBackgroundTasks(gsl::narrow_cast<int32_t>(*count));
             }
         }
         return;
