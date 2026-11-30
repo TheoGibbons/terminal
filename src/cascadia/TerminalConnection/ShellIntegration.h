@@ -7,6 +7,7 @@
 #include <shellapi.h>
 #include <filesystem>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -76,13 +77,14 @@ __WT_SESSION_DRAWER_INIT__
     {
         int argc = 0;
         std::unique_ptr<wchar_t*, decltype(&LocalFree)> argv{ CommandLineToArgvW(commandline.c_str(), &argc), &LocalFree };
-        if (!argv || argc == 0)
+        if (!argv || argc <= 0)
         {
             return commandline;
         }
-        const auto executable = std::filesystem::path{ argv.get()[0] }.filename().wstring();
-        const auto is = [](const std::wstring_view a, const std::wstring_view b) {
-            return CompareStringOrdinal(a.data(), static_cast<int>(a.size()), b.data(), static_cast<int>(b.size()), TRUE) == CSTR_EQUAL;
+        const std::span<wchar_t* const> args{ argv.get(), gsl::narrow_cast<size_t>(argc) };
+        const auto executable = std::filesystem::path{ args.front() }.filename().wstring();
+        const auto is = [](const std::wstring_view a, const std::wstring_view b) noexcept {
+            return CompareStringOrdinal(a.data(), gsl::narrow_cast<int>(a.size()), b.data(), gsl::narrow_cast<int>(b.size()), TRUE) == CSTR_EQUAL;
         };
         const auto powershell = is(executable, L"powershell.exe") || is(executable, L"powershell") ||
                                 is(executable, L"pwsh.exe") || is(executable, L"pwsh");
@@ -93,9 +95,9 @@ __WT_SESSION_DRAWER_INIT__
         }
 
         bool noExit = false;
-        for (int i = 1; i < argc; ++i)
+        for (size_t i = 1; i < args.size(); ++i)
         {
-            const std::wstring_view arg{ argv.get()[i] };
+            const std::wstring_view arg{ til::at(args, i) };
             if (powershell)
             {
                 if (is(arg, L"-NoExit"))
@@ -105,7 +107,7 @@ __WT_SESSION_DRAWER_INIT__
                 else if (is(arg, L"-NoLogo") || is(arg, L"-NoProfile"))
                 {
                 }
-                else if ((is(arg, L"-ExecutionPolicy") || is(arg, L"-WorkingDirectory")) && i + 1 < argc)
+                else if ((is(arg, L"-ExecutionPolicy") || is(arg, L"-WorkingDirectory")) && i + 1 < args.size())
                 {
                     ++i;
                 }
@@ -115,7 +117,7 @@ __WT_SESSION_DRAWER_INIT__
                 }
             }
             // Generated WSL profiles select the distro by GUID rather than name.
-            else if ((arg == L"-d" || arg == L"--distribution" || arg == L"--distribution-id" || arg == L"-u" || arg == L"--user" || arg == L"--cd") && i + 1 < argc)
+            else if ((arg == L"-d" || arg == L"--distribution" || arg == L"--distribution-id" || arg == L"-u" || arg == L"--user" || arg == L"--cd") && i + 1 < args.size())
             {
                 ++i;
             }
