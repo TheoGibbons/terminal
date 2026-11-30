@@ -3940,8 +3940,7 @@ public:
         VERIFY_ARE_EQUAL(-1, marker(L"claude-drawer;end"));
 
         Log::Comment(L"Malformed markers change nothing");
-        for (const auto string : { L"claude-drawer;tasks=", L"claude-drawer;tasks=-1", L"claude-drawer;tasks=0x2", L"claude-drawer;tasks=2;x",
-                                   L"claude-drawer;tasks=65536", L"claude-drawer;ended", L"claude-drawer;", L"claude-drawer", L"claude;tasks=2" })
+        for (const auto string : { L"claude-drawer;tasks=", L"claude-drawer;tasks=-1", L"claude-drawer;tasks=0x2", L"claude-drawer;tasks=2;x", L"claude-drawer;tasks=65536", L"claude-drawer;ended", L"claude-drawer;", L"claude-drawer", L"claude;tasks=2" })
         {
             VERIFY_ARE_EQUAL(-2, marker(string), string);
         }
