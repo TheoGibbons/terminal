@@ -557,6 +557,7 @@ void WindowEmperor::HandleCommandlineArgs(int nCmdShow)
     _app.Logic().ReloadSettings();
 
     _createMessageWindow(windowClassName.c_str());
+    _dispatchWatchdog.Start(_window.get());
     _setupGlobalHotkeys();
     _checkWindowsForNotificationIcon();
     _setupSessionPersistence(_app.Logic().Settings().GlobalSettings().ShouldUsePersistedLayout());
@@ -1290,6 +1291,13 @@ LRESULT WindowEmperor::_messageHandler(HWND window, UINT const message, WPARAM c
         case WM_HOTKEY:
             _hotkeyPressed(static_cast<long>(wParam));
             return 0;
+        case WM_TIMER:
+            if (wParam == DispatchWatchdog::TimerId)
+            {
+                _dispatchWatchdog.OnTimer();
+                return 0;
+            }
+            break;
         case WM_QUERYENDSESSION:
             // For WM_QUERYENDSESSION and WM_ENDSESSION, refer to:
             // https://docs.microsoft.com/en-us/windows/win32/rstmgr/guidelines-for-applications
